@@ -1,6 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
-
+import '../../services/storage_service.dart';
 import '../../data/sample_data.dart';
 import '../../models/campus_section.dart';
 
@@ -86,6 +86,7 @@ class _ManageSectionsScreenState extends State<ManageSectionsScreen> {
                     section.name = name;
                   }
                 });
+                
 
                 Navigator.pop(dialogContext);
               },
@@ -118,7 +119,7 @@ class _ManageSectionsScreenState extends State<ManageSectionsScreen> {
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 setState(() {
                   SampleData.sections.removeWhere(
                     (item) => item.id == section.id,
@@ -128,8 +129,10 @@ class _ManageSectionsScreenState extends State<ManageSectionsScreen> {
                     (location) => location.sectionId == section.id,
                   );
                 });
-
-                Navigator.pop(dialogContext);
+              await StorageService.saveData();
+              if (!mounted) return;
+              Navigator.pop(context);
+              
               },
               child: const Text(
                 'Delete',

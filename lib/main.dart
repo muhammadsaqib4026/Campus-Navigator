@@ -1,8 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'screens/admin/admin_dashboard.dart';
 import 'screens/visitor/visitor_home.dart';
+import 'services/storage_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await StorageService.loadData();
+
   runApp(const CampusNavigatorApp());
 }
 

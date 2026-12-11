@@ -1,6 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
-
+import '../../services/storage_service.dart';
 import '../../data/sample_data.dart';
 import '../../models/campus_location.dart';
 
@@ -242,14 +242,16 @@ class _ManageLocationsScreenState
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 setState(() {
                   SampleData.locations.removeWhere(
                     (item) => item.id == location.id,
                   );
                 });
-
-                Navigator.pop(dialogContext);
+              await StorageService.saveData();
+              if (!mounted) return;
+              Navigator.pop(context);
+              
               },
               child: const Text(
                 'Delete',

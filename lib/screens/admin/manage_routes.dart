@@ -1,6 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
-
+import '../../services/storage_service.dart';
 import '../../data/sample_data.dart';
 import '../../models/campus_location.dart';
 
@@ -43,97 +43,103 @@ class _ManageRoutesScreenState extends State<ManageRoutesScreen> {
     super.dispose();
   }
 
-  void addWaypoint() {
-    latitudeController.clear();
-    longitudeController.clear();
+Future<void> addWaypoint() async {
+  latitudeController.clear();
+  longitudeController.clear();
 
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Add Waypoint'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: latitudeController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Latitude',
-                  border: OutlineInputBorder(),
-                ),
+  await showDialog(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: const Text('Add Waypoint'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: latitudeController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: longitudeController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Longitude',
-                  border: OutlineInputBorder(),
-                ),
+              decoration: const InputDecoration(
+                labelText: 'Latitude',
+                border: OutlineInputBorder(),
               ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
             ),
-            ElevatedButton(
-              onPressed: () {
-                final latitude =
-                    double.tryParse(latitudeController.text.trim());
-                final longitude =
-                    double.tryParse(longitudeController.text.trim());
-
-                if (latitude == null ||
-                    longitude == null ||
-                    latitude < -90 ||
-                    latitude > 90 ||
-                    longitude < -180 ||
-                    longitude > 180) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Enter valid coordinates.'),
-                    ),
-                  );
-                  return;
-                }
-
-                setState(() {
-                  selectedLocation!.routePoints.add({
-                    'latitude': latitude,
-                    'longitude': longitude,
-                  });
-                });
-
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Add'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: longitudeController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Longitude',
+                border: OutlineInputBorder(),
+              ),
             ),
           ],
-        );
-      },
-    );
-  }
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final latitude =
+                  double.tryParse(latitudeController.text.trim());
+              final longitude =
+                  double.tryParse(longitudeController.text.trim());
 
-  void deleteWaypoint(int index) {
+              if (latitude == null ||
+                  longitude == null ||
+                  latitude < -90 ||
+                  latitude > 90 ||
+                  longitude < -180 ||
+                  longitude > 180) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Enter valid coordinates.'),
+                  ),
+                );
+                return;
+              }
+
+              setState(() {
+                selectedLocation!.routePoints.add({
+                  'latitude': latitude,
+                  'longitude': longitude,
+                });
+              });
+
+              await StorageService.saveData();
+
+              if (!dialogContext.mounted) return;
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Add'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+  Future<void> deleteWaypoint(int index) async {
     setState(() {
       selectedLocation!.routePoints.removeAt(index);
     });
+    await StorageService.saveData();
   }
 
-  void clearRoute() {
+  Future<void> clearRoute() async {
     setState(() {
       selectedLocation!.routePoints.clear();
     });
+    await StorageService.saveData();
   }
+  
 
   @override
   Widget build(BuildContext context) {
